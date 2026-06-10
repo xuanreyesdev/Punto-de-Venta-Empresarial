@@ -38,7 +38,16 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', [homeController::class, 'index'])->name('panel');
+Route::redirect('/', '/login');
+Route::get('/panel', [homeController::class, 'index'])
+    ->middleware('auth')
+    ->name('panel');
+
+Route::get('/login', [loginController::class, 'index'])->name('login.index');
+Route::post('/login', [loginController::class, 'login'])->name('login.login');
+
+
+
 
 Route::group(['middleware' => 'auth', 'prefix' => 'admin'], function () {
     Route::resource('categorias', categoriaController::class)->except('show');
@@ -80,5 +89,3 @@ Route::group(['middleware' => 'auth', 'prefix' => 'admin'], function () {
 
 
 
-Route::get('/login', [loginController::class, 'index'])->name('login.index');
-Route::post('/login', [loginController::class, 'login'])->name('login.login');

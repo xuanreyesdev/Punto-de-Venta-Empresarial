@@ -11,11 +11,7 @@ class homeController extends Controller
 {
     public function index(): View
     {
-        if (!Auth::check()) {
-            return view('welcome');
-        }
-
-        $totalVentasPorDia = DB::table('ventas')
+            $totalVentasPorDia = DB::table('ventas')
             ->selectRaw('DATE(created_at) as fecha, SUM(total) as total')
             ->where('created_at', '>=', Carbon::now()->subDays(7))
             ->groupBy(DB::raw('DATE(created_at)'))
