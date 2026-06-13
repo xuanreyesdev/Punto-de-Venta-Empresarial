@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\User;
 
 #[ObservedBy(CajaObserver::class)]
 class Caja extends Model
@@ -64,5 +65,9 @@ class Caja extends Model
         return $this->fecha_hora_cierre
             ? Carbon::parse($this->fecha_hora_cierre)->format('H:i')
             : '';
+    }
+    public function cerradoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cerrado_por');
     }
 }

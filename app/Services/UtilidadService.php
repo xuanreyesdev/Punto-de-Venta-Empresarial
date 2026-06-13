@@ -441,4 +441,82 @@ class UtilidadService
             ->paginate($perPage, ['*'], 'vendedores_page')
             ->withQueryString();
     }
+
+    public function utilidadPorDia(UtilidadFilterDTO $filters): Collection
+    {
+        return DB::table('producto_venta as pv')
+            ->join('ventas as v', 'v.id', '=', 'pv.venta_id')
+            ->whereBetween('v.fecha_hora', [
+                $filters->desde(),
+                $filters->hasta(),
+            ])
+            ->selectRaw('
+                DATE(v.fecha_hora) as fecha,
+                COUNT(DISTINCT v.id) as total_ventas,
+                SUM(pv.subtotal_venta) as venta_total,
+                SUM(pv.base_imponible) as base_imponible,
+                SUM(pv.igv) as igv,
+                SUM(pv.costo_total) as costo_total,
+                SUM(pv.utilidad_bruta) as utilidad_bruta,
+                CASE
+                    WHEN SUM(pv.base_imponible) > 0
+                    THEN ROUND((SUM(pv.utilidad_bruta) / SUM(pv.base_imponible)) * 100, 2)
+                    ELSE 0
+                END as margen_porcentaje
+            ')
+            ->groupBy(DB::raw('DATE(v.fecha_hora)'))
+            ->orderBy('fecha')
+            ->get();
+    }
+
+    public function topProductosPorUtilidad(
+        UtilidadFilterDTO $filters,
+        int $limit = 5
+    ): Collection {
+        return $this->baseQuery($filters)
+            ->selectRaw('
+                p.id,
+                p.codigo,
+                p.nombre,
+                SUM(pv.cantidad) as cantidad_vendida,
+                SUM(pv.base_imponible) as base_imponible,
+                SUM(pv.costo_total) as costo_total,
+                SUM(pv.utilidad_bruta) as utilidad_bruta,
+                CASE
+                    WHEN SUM(pv.base_imponible) > 0
+                    THEN ROUND((SUM(pv.utilidad_bruta) / SUM(pv.base_imponible)) * 100, 2)
+                    ELSE 0
+                END as margen_porcentaje
+            ')
+            ->groupBy('p.id', 'p.codigo', 'p.nombre')
+            ->orderByDesc('utilidad_bruta')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function productosConMenorMargen(
+        UtilidadFilterDTO $filters,
+        int $limit = 5
+    ): Collection {
+        return $this->baseQuery($filters)
+            ->selectRaw('
+                p.id,
+                p.codigo,
+                p.nombre,
+                SUM(pv.cantidad) as cantidad_vendida,
+                SUM(pv.base_imponible) as base_imponible,
+                SUM(pv.costo_total) as costo_total,
+                SUM(pv.utilidad_bruta) as utilidad_bruta,
+                CASE
+                    WHEN SUM(pv.base_imponible) > 0
+                    THEN ROUND((SUM(pv.utilidad_bruta) / SUM(pv.base_imponible)) * 100, 2)
+                    ELSE 0
+                END as margen_porcentaje
+            ')
+            ->groupBy('p.id', 'p.codigo', 'p.nombre')
+            ->havingRaw('SUM(pv.base_imponible) > 0')
+            ->orderBy('margen_porcentaje')
+            ->limit($limit)
+            ->get();
+    }
 }

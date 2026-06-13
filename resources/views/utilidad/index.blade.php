@@ -242,6 +242,87 @@
             </div>
         </div>
     </div>
+
+    @php
+    $tendenciaLabels = $tendenciaDiaria->pluck('fecha')->values();
+
+    $tendenciaBase = $tendenciaDiaria
+        ->pluck('base_imponible')
+        ->map(fn ($value) => round((float) $value, 2))
+        ->values();
+
+    $tendenciaCosto = $tendenciaDiaria
+        ->pluck('costo_total')
+        ->map(fn ($value) => round((float) $value, 2))
+        ->values();
+
+    $tendenciaUtilidad = $tendenciaDiaria
+        ->pluck('utilidad_bruta')
+        ->map(fn ($value) => round((float) $value, 2))
+        ->values();
+
+    $topProductoLabels = $topProductosUtilidad->pluck('nombre')->values();
+
+    $topProductoUtilidad = $topProductosUtilidad
+        ->pluck('utilidad_bruta')
+        ->map(fn ($value) => round((float) $value, 2))
+        ->values();
+
+    $menorMargenLabels = $productosMenorMargen->pluck('nombre')->values();
+
+    $menorMargenData = $productosMenorMargen
+        ->pluck('margen_porcentaje')
+        ->map(fn ($value) => round((float) $value, 2))
+        ->values();
+
+    $composicionDinero = [
+        round((float) $resumen['igv'], 2),
+        round((float) $resumen['costo_total'], 2),
+        round((float) $resumen['utilidad_bruta'], 2),
+    ];
+    @endphp
+
+    <div class="card mb-4">
+        <div class="card-header">
+            Panel visual de rentabilidad
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <h6 class="fw-bold">Tendencia diaria</h6>
+                    <p class="text-muted small mb-2">
+                        Compara venta neta, costo vendido y utilidad bruta por día.
+                    </p>
+                    <canvas id="chartTendenciaDiaria" height="120"></canvas>
+                </div>
+
+                <div class="col-lg-4">
+                    <h6 class="fw-bold">Composición del dinero cobrado</h6>
+                    <p class="text-muted small mb-2">
+                        Separa IGV, costo y utilidad para no confundir caja con ganancia.
+                    </p>
+                    <canvas id="chartComposicionDinero" height="180"></canvas>
+                </div>
+
+                <div class="col-lg-6">
+                    <h6 class="fw-bold">Top productos por utilidad</h6>
+                    <p class="text-muted small mb-2">
+                        Identifica qué productos aportan más ganancia bruta.
+                    </p>
+                    <canvas id="chartTopProductosUtilidad" height="160"></canvas>
+                </div>
+
+                <div class="col-lg-6">
+                    <h6 class="fw-bold">Productos con menor margen</h6>
+                    <p class="text-muted small mb-2">
+                        Ayuda a detectar productos que venden, pero dejan poca utilidad.
+                    </p>
+                    <canvas id="chartMenorMargen" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
     
     {{-- Tabla producto --}}
     <div class="card mb-4">
@@ -588,3 +669,178 @@
     </div>
 </div>
 @endsection
+@push('js')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const moneyFormatter = (value) => {
+            return '{{ $simbolo }} ' + Number(value).toFixed(2);
+        };
+
+        const tendenciaLabels = @json($tendenciaLabels);
+        const tendenciaBase = @json($tendenciaBase);
+        const tendenciaCosto = @json($tendenciaCosto);
+        const tendenciaUtilidad = @json($tendenciaUtilidad);
+
+        const topProductoLabels = @json($topProductoLabels);
+        const topProductoUtilidad = @json($topProductoUtilidad);
+
+        const menorMargenLabels = @json($menorMargenLabels);
+        const menorMargenData = @json($menorMargenData);
+
+        const composicionDinero = @json($composicionDinero);
+
+        const chartTendencia = document.getElementById('chartTendenciaDiaria');
+        if (chartTendencia) {
+            new Chart(chartTendencia, {
+                type: 'line',
+                data: {
+                    labels: tendenciaLabels,
+                    datasets: [
+                        {
+                            label: 'Venta neta',
+                            data: tendenciaBase,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Costo',
+                            data: tendenciaCosto,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Utilidad bruta',
+                            data: tendenciaUtilidad,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + moneyFormatter(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return moneyFormatter(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const chartComposicion = document.getElementById('chartComposicionDinero');
+        if (chartComposicion) {
+            new Chart(chartComposicion, {
+                type: 'doughnut',
+                data: {
+                    labels: ['IGV', 'Costo vendido', 'Utilidad bruta'],
+                    datasets: [
+                        {
+                            data: composicionDinero
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + moneyFormatter(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const chartTopProductos = document.getElementById('chartTopProductosUtilidad');
+        if (chartTopProductos) {
+            new Chart(chartTopProductos, {
+                type: 'bar',
+                data: {
+                    labels: topProductoLabels,
+                    datasets: [
+                        {
+                            label: 'Utilidad bruta',
+                            data: topProductoUtilidad
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return moneyFormatter(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                callback: function(value) {
+                                    return moneyFormatter(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const chartMenorMargen = document.getElementById('chartMenorMargen');
+        if (chartMenorMargen) {
+            new Chart(chartMenorMargen, {
+                type: 'bar',
+                data: {
+                    labels: menorMargenLabels,
+                    datasets: [
+                        {
+                            label: 'Margen %',
+                            data: menorMargenData
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return Number(context.raw).toFixed(2) + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+@endpush

@@ -64,6 +64,12 @@
                     icon='fa-solid fa-money-bill'
                     :href="route('cajas.index')" />
                 @endcan
+                
+                @can('ver-balance-caja')
+                <x-nav.nav-link content='Balance de Caja'
+                    icon='fa-solid fa-scale-balanced'
+                    :href="route('balance-caja.index')" />
+                @endcan
 
                 <!----Compras---->
                 @can('ver-compra')
@@ -97,6 +103,18 @@
                     <x-nav.link-collapsed-item :href="route('ventas.create')" content="Crear" />
                     @endcan
                 </x-nav.link-collapsed>
+                @endcan
+
+                @can('ver-cotizacion')
+                <x-nav.nav-link content='Cotizaciones'
+                    icon='fa-solid fa-file-signature'
+                    :href="route('cotizaciones.index')" />
+                @endcan
+
+                @can('ver-alerta-inteligente')
+                <x-nav.nav-link content='Alertas Inteligentes'
+                    icon='fa-solid fa-triangle-exclamation'
+                    :href="route('alertas.index')" />
                 @endcan
 
                 @can('ver-utilidad')

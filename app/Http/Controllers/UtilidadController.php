@@ -28,6 +28,9 @@ class UtilidadController extends Controller
         $porVendedor = $this->utilidadService->utilidadPorVendedorPaginado($filters, 5);
         $indicadores = $this->utilidadService->obtenerIndicadoresGestion($filters);
         $diagnostico = $this->utilidadService->obtenerDiagnostico($filters);
+        $tendenciaDiaria = $this->utilidadService->utilidadPorDia($filters);
+        $topProductosUtilidad = $this->utilidadService->topProductosPorUtilidad($filters, 5);
+        $productosMenorMargen = $this->utilidadService->productosConMenorMargen($filters, 5);
 
         $empresa = Empresa::with('moneda')->first();
 
@@ -41,6 +44,9 @@ class UtilidadController extends Controller
             'porVendedor',
             'indicadores',
             'diagnostico',
+            'tendenciaDiaria',
+            'topProductosUtilidad',
+            'productosMenorMargen',
             'empresa'
         ));
     }

@@ -27,6 +27,10 @@ use App\Http\Controllers\ventaController;
 use App\Http\Controllers\UtilidadController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BalanceCajaController;
+use App\Http\Controllers\CajaArqueoController;
+use App\Http\Controllers\AlertaInteligenteController;
+use App\Http\Controllers\CotizacionController;
 
 
 /*
@@ -70,6 +74,12 @@ Route::group(['middleware' => 'auth', 'prefix' => 'admin'], function () {
     Route::resource('empleados', EmpleadoController::class)->except('show');
     Route::resource('utilidades', UtilidadController::class)->only('index');
     Route::resource('cajas', CajaController::class)->except('edit', 'update', 'show');
+    Route::get('balance-caja', [BalanceCajaController::class, 'index'])
+    ->name('balance-caja.index');
+    Route::get('cajas/{caja}/arqueo', [CajaArqueoController::class, 'show'])
+    ->name('cajas.arqueo');
+    Route::post('cajas/{caja}/cerrar-con-arqueo', [CajaArqueoController::class, 'store'])
+        ->name('cajas.cerrar-con-arqueo');
     Route::resource('movimientos', MovimientoController::class)->except('show', 'edit', 'update', 'destroy');
 
     //Reportes
@@ -86,6 +96,14 @@ Route::group(['middleware' => 'auth', 'prefix' => 'admin'], function () {
         Auth::user()->unreadNotifications->markAsRead();
         return response()->json(['success' => true]);
     })->name('notifications.markAsRead');
+
+    Route::get('alertas-inteligentes', [AlertaInteligenteController::class, 'index'])
+    ->name('alertas.index');
+
+    Route::resource('cotizaciones', CotizacionController::class)
+    ->only(['index', 'create', 'store', 'show']);
+    Route::get('cotizaciones/{cotizacione}/pdf', [CotizacionController::class, 'pdf'])
+    ->name('cotizaciones.pdf');
 
     Route::get('/logout', [logoutController::class, 'logout'])->name('logout');
 });

@@ -93,4 +93,21 @@ class Producto extends Model
     {
         return "Código: {$this->codigo} - {$this->nombre} - Presentación: {$this->presentacione->sigla}";
     }
+
+    public function cotizaciones()
+    {
+        return $this->belongsToMany(Cotizacion::class, 'cotizacion_producto')
+            ->withPivot(
+                'cantidad',
+                'precio_venta',
+                'subtotal_venta',
+                'base_imponible',
+                'igv',
+                'costo_unitario',
+                'costo_total',
+                'utilidad_estimada',
+                'margen_estimado'
+            )
+            ->withTimestamps();
+    }
 }

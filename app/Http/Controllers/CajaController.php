@@ -79,15 +79,10 @@ class CajaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Caja $caja): RedirectResponse
+    public function destroy(Caja $caja)
     {
-        try {
-            $caja->update(['estado' => 0]);
-            ActivityLogService::log('Caja cerrada', 'Cajas', ['estado' => $caja->estado]);
-            return redirect()->route('cajas.index')->with('success', 'Caja cerrada');
-        } catch (Throwable $e) {
-            Log::error('Error al cerrar la caja', ['error' => $e->getMessage()]);
-            return redirect()->route('cajas.index')->with('error', 'Ups, algo falló');
-        }
+        return redirect()
+            ->route('cajas.arqueo', $caja)
+            ->with('warning', 'Antes de cerrar la caja, registra el arqueo físico.');
     }
 }

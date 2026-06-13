@@ -22,6 +22,9 @@ class PermissionSeeder extends Seeder
             'aperturar-caja',
             'cerrar-caja',
 
+            //Balance de caja
+            'ver-balance-caja',
+
             //Kardex
             'ver-kardex',
 
@@ -106,6 +109,17 @@ class PermissionSeeder extends Seeder
             'crear-user',
             'editar-user',
             'eliminar-user',
+
+            //Alertas inteligentes
+            'ver-alerta-inteligente',
+
+            //Cotizaciones
+            'ver-cotizacion',
+            'crear-cotizacion',
+            'mostrar-cotizacion',
+            'editar-cotizacion',
+            'anular-cotizacion',
+            'convertir-cotizacion',
         ];
 
         foreach ($permisos as $permiso) {
