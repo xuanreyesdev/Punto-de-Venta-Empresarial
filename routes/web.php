@@ -24,8 +24,10 @@ use App\Http\Controllers\proveedorController;
 use App\Http\Controllers\roleController;
 use App\Http\Controllers\userController;
 use App\Http\Controllers\ventaController;
+use App\Http\Controllers\UtilidadController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -66,6 +68,7 @@ Route::group(['middleware' => 'auth', 'prefix' => 'admin'], function () {
     Route::resource('kardex', KardexController::class)->only('index');
     Route::resource('empresa', EmpresaController::class)->only('index', 'update');
     Route::resource('empleados', EmpleadoController::class)->except('show');
+    Route::resource('utilidades', UtilidadController::class)->only('index');
     Route::resource('cajas', CajaController::class)->except('edit', 'update', 'show');
     Route::resource('movimientos', MovimientoController::class)->except('show', 'edit', 'update', 'destroy');
 

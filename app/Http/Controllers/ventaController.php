@@ -18,13 +18,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Services\CostingService;
 use Throwable;
 
 class ventaController extends Controller
 {
     protected EmpresaService $empresaService;
+    protected CostingService $costingService;
 
-    function __construct(EmpresaService $empresaService)
+    function __construct(EmpresaService $empresaService, CostingService $costingService)
     {
         $this->middleware('permission:ver-venta|crear-venta|mostrar-venta|eliminar-venta', ['only' => ['index']]);
         $this->middleware('permission:crear-venta', ['only' => ['create', 'store']]);
@@ -32,7 +34,9 @@ class ventaController extends Controller
         //$this->middleware('permission:eliminar-venta', ['only' => ['destroy']]);
         $this->middleware('check-caja-aperturada-user', ['only' => ['create', 'store']]);
         $this->middleware('check-show-venta-user', ['only' => ['show']]);
+
         $this->empresaService = $empresaService;
+        $this->costingService = $costingService;
     }
     /**
      * Display a listing of the resource.
@@ -69,6 +73,8 @@ class ventaController extends Controller
             )
             ->where('productos.estado', 1)
             ->where('i.cantidad', '>', 0)
+            ->whereNotNull('productos.precio')
+            ->where('productos.precio', '>', 0)
             ->get();
 
         $clientes = Cliente::whereHas('persona', function ($query) {
@@ -108,12 +114,32 @@ class ventaController extends Controller
             $cont = 0;
 
             while ($cont < $siseArray) {
-                $venta->productos()->syncWithoutDetaching([
-                    $arrayProducto_id[$cont] => [
-                        'cantidad' => $arrayCantidad[$cont],
-                        'precio_venta' => $arrayPrecioVenta[$cont],
-                    ]
-                ]);
+                $costoUnitario = $this->costingService->obtenerCostoUnitarioActual(
+                    (int) $arrayProducto_id[$cont]
+                );
+
+            $empresa = $this->empresaService->obtenerEmpresa();
+
+            $calculosDetalle = $this->costingService->calcularDetalleVenta(
+                (int) $arrayCantidad[$cont],
+                (float) $arrayPrecioVenta[$cont],
+                $costoUnitario,
+                (float) $empresa->porcentaje_impuesto
+            );
+
+            $venta->productos()->syncWithoutDetaching([
+                $arrayProducto_id[$cont] => [
+                    'cantidad' => $arrayCantidad[$cont],
+                    'precio_venta' => $arrayPrecioVenta[$cont],
+                    'subtotal_venta' => $calculosDetalle['subtotal_venta'],
+                    'base_imponible' => $calculosDetalle['base_imponible'],
+                    'igv' => $calculosDetalle['igv'],
+                    'costo_unitario' => $calculosDetalle['costo_unitario'],
+                    'costo_total' => $calculosDetalle['costo_total'],
+                    'utilidad_bruta' => $calculosDetalle['utilidad_bruta'],
+                    'margen_porcentaje' => $calculosDetalle['margen_porcentaje'],
+                ]
+            ]);
 
                 //Despachar evento
                 CreateVentaDetalleEvent::dispatch(

@@ -175,7 +175,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <th colspan="4">Sumas</th>
+                                            <th colspan="4">Base imponible</th>
                                             <th colspan="2">
                                                 <input type="hidden" name="subtotal"
                                                     value="0"
@@ -186,7 +186,7 @@
                                         </tr>
                                         <tr>
                                             <th colspan="4">
-                                                {{$empresa->abreviatura_impuesto}} ({{$empresa->porcentaje_impuesto}})%
+                                                    {{$empresa->abreviatura_impuesto}} incluido ({{$empresa->porcentaje_impuesto}}%)
                                             </th>
                                             <th colspan="2">
                                                 <input type="hidden" name="impuesto"
@@ -197,7 +197,7 @@
                                             </th>
                                         </tr>
                                         <tr>
-                                            <th colspan="4">Total</th>
+                                            <th colspan="4">Total a pagar</th>
                                             <th colspan="2">
                                                 <input type="hidden" name="total" value="0" id="inputTotal">
                                                 <span id="total">0</span>
@@ -355,10 +355,10 @@
                     if (!arrayIdProductos.includes(idProducto)) {
 
                         //Calcular valores
-                        subtotal[cont] = round(cantidad * precioVenta);
-                        sumas = round(sumas + subtotal[cont]);
-                        igv = round(sumas / 100 * impuesto);
-                        total = round(sumas + igv);
+                            subtotal[cont] = round(cantidad * precioVenta); // Total de línea con IGV incluido
+                            total = round(total + subtotal[cont]);          // Total final que paga el cliente
+                            sumas = round(total / (1 + (impuesto / 100)));  // Base imponible
+                            igv = round(total - sumas);                     // IGV incluido
 
                         //Crear la fila
                         let fila = '<tr id="fila' + cont + '">' +
@@ -406,9 +406,9 @@
 
     function eliminarProducto(indice, idProducto) {
         //Calcular valores
-        sumas -= round(subtotal[indice]);
-        igv = round(sumas / 100 * impuesto);
-        total = round(sumas + igv);
+        total = round(total - subtotal[indice]);        // Total final con IGV incluido
+        sumas = round(total / (1 + (impuesto / 100)));  // Base imponible
+        igv = round(total - sumas);                     // IGV incluido
 
         //Mostrar los campos calculados
         $('#sumas').html(sumas);

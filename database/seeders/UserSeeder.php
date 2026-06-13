@@ -16,16 +16,20 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $user = User::create([
-            'name' => 'Sak Noel',
+            'name' => 'Administrador',
             'email' => 'admin@gmail.com',
             'password' => bcrypt('12345678')
         ]);
 
-        //Usuario administrador
-        $rol = Role::create(['name' => 'administrador']);
-        $permisos = Permission::pluck('id','id')->all();
+        $rol = Role::create([
+            'name' => 'administrador',
+            'guard_name' => 'web',
+        ]);
+
+        $permisos = Permission::pluck('id', 'id')->all();
+
         $rol->syncPermissions($permisos);
-        //$user = User::find(1);
-        $user->assignRole('administrador'); 
+
+        $user->assignRole($rol);
     }
 }

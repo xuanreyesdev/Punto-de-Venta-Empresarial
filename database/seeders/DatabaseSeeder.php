@@ -12,14 +12,16 @@ class DatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
-        $this->call(DocumentoSeeder::class);
-        $this->call(ComprobanteSeeder::class);
-        $this->call(PermissionSeeder::class);
-        $this->call(UserSeeder::class);
-        $this->call(UbicacioneSeeder::class);
-        $this->call(MonedaSeeder::class);
-        $this->call(EmpresaSeeder::class);
+        $this->call([
+            MonedaSeeder::class,
+            EmpresaSeeder::class,
+            DocumentoSeeder::class,
+            ComprobanteSeeder::class,
+            UbicacioneSeeder::class,
+            PermissionSeeder::class,
+            UserSeeder::class,
+        ]);
     }
 }

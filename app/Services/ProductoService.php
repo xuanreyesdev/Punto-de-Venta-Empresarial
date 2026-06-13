@@ -17,6 +17,7 @@ class ProductoService
             'codigo' => $data['codigo'],
             'nombre' => $data['nombre'],
             'descripcion' => $data['descripcion'],
+            'precio' => $data['precio'],
             'img_path' => isset($data['img_path']) && $data['img_path']
                 ? $this->handleUploadImage($data['img_path'])
                 : null,
@@ -33,11 +34,11 @@ class ProductoService
      */
     public function editarProducto(array $data, Producto $producto): Producto
     {
-
         $producto->update([
             'codigo' => $data['codigo'],
             'nombre' => $data['nombre'],
             'descripcion' => $data['descripcion'],
+            'precio' => $data['precio'],
             'img_path' => isset($data['img_path']) && $data['img_path']
                 ? $this->handleUploadImage($data['img_path'], $producto->img_path)
                 : $producto->img_path,

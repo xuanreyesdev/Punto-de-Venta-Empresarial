@@ -14,12 +14,12 @@ class EmpresaSeeder extends Seeder
     public function run(): void
     {
         Empresa::insert([
-            'nombre' => 'SK SAC',
-            'propietario' => 'Sak Code',
-            'ruc' => '1089674538',
-            'porcentaje_impuesto' => '15',
+            'nombre' => 'CAMAKA',
+            'propietario' => 'CAMAKA',
+            'ruc' => '10450375107',
+            'porcentaje_impuesto' => '18',
             'abreviatura_impuesto' => 'IGV',
-            'direccion' => 'Av. Los Pinos n°789',
+            'direccion' => 'Por Definir',
             'moneda_id' => 1
         ]);
     }

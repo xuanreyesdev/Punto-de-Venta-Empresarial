@@ -26,7 +26,17 @@ class Producto extends Model
     {
         return $this->belongsToMany(Venta::class)
             ->withTimestamps()
-            ->withPivot('cantidad', 'precio_venta');
+            ->withPivot(
+                'cantidad',
+                'precio_venta',
+                'subtotal_venta',
+                'base_imponible',
+                'igv',
+                'costo_unitario',
+                'costo_total',
+                'utilidad_bruta',
+                'margen_porcentaje'
+            );
     }
 
     public function categoria(): BelongsTo

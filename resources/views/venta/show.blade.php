@@ -83,19 +83,19 @@
                         <th colspan="5"></th>
                     </tr>
                     <tr>
-                        <th colspan="4">Sumas:</th>
+                        <th colspan="4">Base imponible:</th>
                         <th>
                             {{$venta->subtotal}} {{$empresa->moneda->simbolo}}
                         </th>
                     </tr>
                     <tr>
-                        <th colspan="4">{{$empresa->abreviatura_impuesto}} ({{$empresa->porcentaje_impuesto}}%):</th>
+                        <th colspan="4">{{$empresa->abreviatura_impuesto}} incluido ({{$empresa->porcentaje_impuesto}}%):</th>
                         <th>
                             {{$venta->impuesto}} {{$empresa->moneda->simbolo}}
                         </th>
                     </tr>
                     <tr>
-                        <th colspan="4">Total:</th>
+                        <th colspan="4">Total pagado:</th>
                         <th>
                             {{$venta->total}} {{$empresa->moneda->simbolo}}
                         </th>

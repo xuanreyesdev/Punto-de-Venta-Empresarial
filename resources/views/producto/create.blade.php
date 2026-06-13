@@ -73,6 +73,20 @@
                                 <small class="text-danger">{{'*'.$message}}</small>
                                 @enderror
                             </div>
+                            <!---Precio de venta---->
+                            <div class="col-12">
+                                <label for="precio" class="form-label">Precio de venta:</label>
+                                <input type="number"
+                                    name="precio"
+                                    id="precio"
+                                    class="form-control"
+                                    step="0.01"
+                                    min="0.01"
+                                    value="{{ old('precio') }}">
+                                @error('precio')
+                                <small class="text-danger">{{'*'.$message}}</small>
+                                @enderror
+                            </div>
 
                             <!---Marca---->
                             <div class="col-12">

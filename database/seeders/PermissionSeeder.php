@@ -92,6 +92,9 @@ class PermissionSeeder extends Seeder
             'crear-venta',
             'mostrar-venta',
 
+            //Utilidades
+            'ver-utilidad',
+
             //Roles
             'ver-role',
             'crear-role',

@@ -99,6 +99,12 @@
                 </x-nav.link-collapsed>
                 @endcan
 
+                @can('ver-utilidad')
+                <x-nav.nav-link content='Utilidades'
+                    icon='fa-solid fa-chart-line'
+                    :href="route('utilidades.index')" />
+                @endcan
+
                 @hasrole('administrador')
                 <x-nav.heading>Otros</x-nav.heading>
                 @endhasrole

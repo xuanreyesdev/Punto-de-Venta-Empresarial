@@ -25,6 +25,7 @@ class StoreProductoRequest extends FormRequest
             'codigo' => 'nullable|unique:productos,codigo|max:50',
             'nombre' => 'required|unique:productos,nombre|max:255',
             'descripcion' => 'nullable|max:255',
+            'precio' => 'required|numeric|min:0.01|max:999999.99',
             'img_path' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
             'marca_id' => 'nullable|integer|exists:marcas,id',
             'presentacione_id' => 'required|integer|exists:presentaciones,id',
@@ -35,6 +36,7 @@ class StoreProductoRequest extends FormRequest
     public function attributes()
     {
         return [
+            'precio' => 'precio de venta',
             'marca_id' => 'marca',
             'presentacione_id' => 'presentación',
             'categoria_id' => 'categoría'

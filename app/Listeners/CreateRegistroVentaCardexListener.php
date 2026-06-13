@@ -5,8 +5,9 @@ namespace App\Listeners;
 use App\Enums\TipoTransaccionEnum;
 use App\Events\CreateVentaDetalleEvent;
 use App\Models\Kardex;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CreateRegistroVentaCardexListener
 {
@@ -23,22 +24,38 @@ class CreateRegistroVentaCardexListener
      */
     public function handle(CreateVentaDetalleEvent $event): void
     {
-        //Crear un nuevo registro en mi tabla Kardex, pero de tipo venta
-        $kardex = new Kardex();
+        try {
+            $detalleVenta = DB::table('producto_venta')
+                ->where('venta_id', $event->venta->id)
+                ->where('producto_id', $event->producto_id)
+                ->latest('id')
+                ->first();
 
-        $costoUnitario = $kardex->where('producto_id', $event->producto_id)
-            ->latest('id')
-            ->first()
-            ->costo_unitario;
+            if (!$detalleVenta) {
+                Log::warning('No se encontró detalle de venta para registrar Kardex', [
+                    'venta_id' => $event->venta->id,
+                    'producto_id' => $event->producto_id,
+                ]);
+                return;
+            }
 
-        $kardex->crearRegistro(
-            [
+            $kardex = new Kardex();
+
+            $kardex->crearRegistro(
+                [
+                    'venta_id' => $event->venta->id,
+                    'producto_id' => $event->producto_id,
+                    'cantidad' => $event->cantidad,
+                    'costo_unitario' => $detalleVenta->costo_unitario,
+                ],
+                TipoTransaccionEnum::Venta
+            );
+        } catch (Throwable $e) {
+            Log::error('Error en CreateRegistroVentaCardexListener', [
+                'error' => $e->getMessage(),
                 'venta_id' => $event->venta->id,
                 'producto_id' => $event->producto_id,
-                'cantidad' => $event->cantidad,
-                'costo_unitario' => $costoUnitario
-            ],
-            TipoTransaccionEnum::Venta
-        );
+            ]);
+        }
     }
 }
